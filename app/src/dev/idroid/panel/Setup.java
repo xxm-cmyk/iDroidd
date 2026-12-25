@@ -114,27 +114,20 @@ final class Setup {
         boolean arm64 = false;
         for (String abi : Build.SUPPORTED_64_BIT_ABIS) arm64 |= abi.equals("arm64-v8a");
         if (!arm64) return new CpuCheck("", null, true);
-        List<String> have = new ArrayList<>();
+        List<String> lines = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(new FileReader("/proc/cpuinfo"))) {
             for (String line; (line = r.readLine()) != null; ) {
-                if (!line.startsWith("Features")) continue;
-                for (String f : line.substring(line.indexOf(':') + 1).trim().split("\\s+")) have.add(f);
-                break;
-            }
+                lines.add(line);
+            }        
         } catch (IOException e) {
             return new CpuCheck(null, null, null);  // unknown: do not assume PAuth
         }
-        if (have.isEmpty()) return new CpuCheck(null, null, null);
-        return new CpuCheck(missingFeatures(have, CPU_REQUIRED), missingFeatures(have, CPU_EMULATED),
+        List<String> have = CpuFeatures.common(lines);
+        if (have == null) return new CpuCheck(null, null, null);
+        return new CpuCheck(CpuFeatures.missing(have, CPU_REQUIRED), CpuFeatures.missing(have, CPU_EMULATED),
                 have.contains("paca"));
     }
 
-    private static String missingFeatures(List<String> have, String[] features) {
-        StringBuilder missing = new StringBuilder();
-        for (String f : features)
-            if (!have.contains(f)) missing.append(missing.length() > 0 ? ", " : "").append(f);
-        return missing.length() > 0 ? missing.toString() : null;
-    }
 
     static String kernelRelease() {
         return Os.uname().release;
