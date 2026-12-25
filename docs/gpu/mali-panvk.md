@@ -100,3 +100,18 @@ hosts without PanVK's Linux toolchain; the official APK workflow leaves `PANVK` 
 fails if `libvulkan_panfrost.so` is missing. The notices from `android/NOTICE.txt`, plus the
 copyright notices and license terms collected from the compiled sources into
 `build/gpu/driver/LICENSES.txt`, are appended by `build-apk.sh` to the app's `assets/NOTICES.txt`.
+
+## Untested low-end Bifrost: Mali-G52 MC2 (Helio G80, Galaxy A14 SM-A145P)
+
+The Mali-G52 MC2 in the Helio G80 (Galaxy A14 SM-A145P) is a Bifrost part, so
+PanVK may load on it, and PanVK is tested upstream on the same GPU in another
+phone. It is untested in iDroid, and nothing here claims it works. The vendor
+driver is expected to report Vulkan 1.1, below the floor, so the only
+full-GPU paths expected on this phone are PanVK or the 1.3 adapter. The Auto
+order is unchanged; choosing PanVK explicitly gives it the first full attempt,
+and Auto no longer wastes a host start on Turnip (an Adreno driver) on Mali.
+The CPU is Armv8.2 with LSE atomics and no PAC, and the setup check now
+intersects the Features line of every core, so a feature only some cores have
+does not count. 4 GB of RAM is experimental, and about 50 GB of free storage
+is still needed. A report from a real device is what would move this phone
+from untested to tested.
