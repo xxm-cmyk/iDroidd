@@ -262,6 +262,13 @@ public class GpuDriverTest {
         if (Gpu.includePanvk(true, false, Gpu.DriverMode.AUTO)) throw new AssertionError("non-Mali auto");
         if (!Gpu.includePanvk(true, false, Gpu.DriverMode.PANVK)) throw new AssertionError("chosen PanVK");
         if (Gpu.includePanvk(false, true, Gpu.DriverMode.AUTO)) throw new AssertionError("unpackaged PanVK");
+        // Turnip is Adreno-only: Auto (and a PanVK choice) never offers it on a
+        // Mali kbase, where it can only waste a host start; choosing it still tries.
+        if (!Gpu.includeTurnip(true, false, Gpu.DriverMode.AUTO)) throw new AssertionError("Adreno auto");
+        if (Gpu.includeTurnip(true, true, Gpu.DriverMode.AUTO)) throw new AssertionError("Mali auto Turnip");
+        if (Gpu.includeTurnip(true, true, Gpu.DriverMode.PANVK)) throw new AssertionError("Mali chosen PanVK Turnip");
+        if (!Gpu.includeTurnip(true, true, Gpu.DriverMode.TURNIP)) throw new AssertionError("chosen Turnip");
+        if (Gpu.includeTurnip(false, false, Gpu.DriverMode.AUTO)) throw new AssertionError("unpackaged Turnip");
     }
 
     private static void checkDriverModeStamp(File home, File driver, File log) throws Exception {
