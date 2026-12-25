@@ -558,8 +558,9 @@ final class Gpu {
                                         List<String> saved, String currentStamp) {
         List<Driver> available = new ArrayList<>();
         available.add(Driver.SYSTEM);
-        if (hasDriver(c, Driver.TURNIP)) available.add(Driver.TURNIP);
         DriverMode pref = policy.driver;
+        if (includeTurnip(hasDriver(c, Driver.TURNIP), hasMaliKbase(), pref))
+            available.add(Driver.TURNIP);
         if (includePanvk(hasDriver(c, Driver.PANVK), hasMaliKbase(), pref))
             available.add(Driver.PANVK);
         boolean preferTurnip = available.contains(Driver.TURNIP)
@@ -573,6 +574,15 @@ final class Gpu {
      */
     static boolean includePanvk(boolean packaged, boolean maliKbase, DriverMode mode) {
         return packaged && (maliKbase || mode == DriverMode.PANVK);
+    }
+
+    /**
+     * Whether Turnip is offered: it is an Adreno driver, so on a Mali kbase it can
+     * only fail, and each such attempt costs a host start of up to 15 seconds
+     * before Auto falls through. An explicit Turnip choice still tries it.
+     */
+    static boolean includeTurnip(boolean packaged, boolean maliKbase, DriverMode mode) {
+        return packaged && (!maliKbase || mode == DriverMode.TURNIP);
     }
 
     /**
